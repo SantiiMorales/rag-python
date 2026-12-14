@@ -3,6 +3,7 @@ import numpy as np
 from openai import OpenAI
 from dotenv import load_dotenv
 
+from rag.chunking import chunk_documents
 
 load_dotenv() # para que lea el .env
 

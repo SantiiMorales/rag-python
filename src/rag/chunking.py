@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 UPLOADS_DIR = Path(__file__).parent.parent / "uploads"
 
-reader = PdfReader("../uploads/Datwarehouse Fundamentos Basicos(1).pdf")
+# reader = PdfReader("../uploads/Datwarehouse Fundamentos Basicos(1).pdf")
 
 # Print total pages
 # Extract text from all pages

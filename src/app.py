@@ -11,11 +11,15 @@ import os
 
 from db.db import sessions, client
 
+from rag.vector_db import search, collection, index_documents
+
 # aqui no hay que definir el enlace del proveedor como en ts
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await sessions.create_index("updated_at")
+    if collection.count() == 0:
+        index_documents()  # Indexa los documentos al iniciar la aplicación
     yield
     await client.close() # guardar la session
 
@@ -86,13 +90,21 @@ async def chat(session_id: str, request: ChatRequest):
     history = [{"role": m["role"], "content": m["content"]} for m in doc["messages"]]
     history.append({"role": "user", "content": request.message})
 
+    results = search(request.message)
+    context = "\n\n".join(f"[{r['source']}]\n{r['text']}" for r in results)
+
+    results = search(request.message)
+    print("Chunks en la colección:", collection.count())
+    print("Resultados encontrados:", len(results))
+
     response = client.chat.completions.create(
         model= 'deepseek-v4.1-flash',
         messages = [
             {
                 "role": "system",
-                "content": system_prompt
+                "content": f"{system_prompt}\n\nContexto de los documentos:\n{context}"
              },
+             *history,
             {
                 "role": "user",
                 "content": request.message
